@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# sv-fe
 
-## Getting Started
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
+[![shadcn/ui](https://img.shields.io/badge/shadcn/ui-latest-000000?logo=shadcnui)](https://ui.shadcn.com)
 
-First, run the development server:
+Blog dashboard frontend built with Next.js, TypeScript, and shadcn/ui.
+
+## Quick Start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Default | Description |
+|---|---|---|
+| `NEXT_PUBLIC_BACKEND_URL` | `http://localhost:8080/v1` | Backend API base URL |
 
-## Learn More
+Copy `.env.example` to `.env.local` and adjust as needed.
 
-To learn more about Next.js, take a look at the following resources:
+## Pages
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Page | Route | Description |
+|---|---|---|
+| All Posts | `/dashboard/posts` | Table view with Published/Drafts/Trashed tabs, edit, trash, restore, delete |
+| Add New | `/dashboard/posts/new` | Create article form with Publish and Draft buttons |
+| Edit Article | `/dashboard/posts/[id]/edit` | Pre-filled form to update existing article |
+| Preview | `/preview` | Paginated article card grid |
+| Article Detail | `/preview/[id]` | Full article view |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+- **Server Components** — all initial data fetching happens server-side using `fetch` with `cache: 'no-store'`
+- **Server Actions** — all mutations (create, update, trash, restore, delete) run on the server with `revalidatePath` after each operation
+- **Client Components** — only for interactivity: forms with controlled state, confirmation dialogs, tab switching, toast notifications
+- **Data flow:** Server Component fetches → passes data as props → Client Component handles interaction → Server Action mutates → `revalidatePath` triggers re-render
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tech Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js** 16 (App Router) — React framework with RSC and SSR
+- **TypeScript** — type safety
+- **shadcn/ui** — component library (Tabs, Sidebar, Table, Pagination, Dialog, etc.)
+- **Tailwind CSS** 4 — styling
+- **Sonner** — toast notifications
+- **date-fns** — date formatting
+- **Lucide** — icons
+
+## Project Structure
+
+```
+app/
+├── dashboard/posts/          All Posts, Add New, Edit routes
+│   ├── page.tsx              Server Component — fetches all tab data
+│   ├── actions.ts            Server Actions for all mutations
+│   ├── new/page.tsx          Add New page
+│   └── [id]/edit/page.tsx    Edit page
+└── preview/                  Preview listing and detail routes
+    ├── page.tsx              Paginated card grid
+    └── [id]/page.tsx         Full article detail
+
+components/
+├── layout/Sidebar.tsx        shadcn sidebar with navigation
+├── posts/                    PostsTabs, PostsTable, PostForm
+└── preview/                  ArticleCard, PaginationControls, ArticleDetail
+
+lib/api.ts                    Typed fetch wrappers (getArticles, getArticleById)
+```
+
+## API
+
+This frontend consumes the backend API at `http://localhost:8080/v1`. See the [sv-be](https://github.com/nabilfikrisp/sv-be) repository for the full API documentation.
+
+### Endpoints Used
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/v1/article` | List articles (paginated, filterable by status) |
+| `GET` | `/v1/article/{id}` | Get article by ID |
+| `POST` | `/v1/article` | Create article |
+| `PATCH` | `/v1/article/{id}` | Update article (partial) |
+| `DELETE` | `/v1/article/{id}` | Delete article |

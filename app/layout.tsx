@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import Sidebar from "@/components/layout/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -18,8 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Blog Dashboard",
-  description: "Blog management dashboard",
+  title: "Post Article",
+  description: "Post Article dashboard",
 };
 
 export default function RootLayout({
@@ -33,10 +34,12 @@ export default function RootLayout({
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
       <body className="min-h-full flex">
-        <Sidebar />
-        <main className="flex-1 overflow-auto p-6">
-          {children}
-        </main>
+        <SidebarProvider>
+          <Sidebar />
+          <main className="flex-1 overflow-auto p-6">
+            {children}
+          </main>
+        </SidebarProvider>
         <Toaster />
       </body>
     </html>

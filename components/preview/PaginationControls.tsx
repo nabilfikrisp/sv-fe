@@ -1,7 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationPrevious,
+  PaginationNext,
+} from '@/components/ui/pagination';
 
 export default function PaginationControls({
   currentPage,
@@ -10,31 +15,27 @@ export default function PaginationControls({
   currentPage: number;
   totalPages: number;
 }) {
-  const router = useRouter();
-
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={currentPage <= 1}
-        onClick={() => router.push(`?page=${currentPage - 1}`)}
-      >
-        Previous
-      </Button>
-      <span className="text-sm text-muted-foreground">
-        Page {currentPage} of {totalPages}
-      </span>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={currentPage >= totalPages}
-        onClick={() => router.push(`?page=${currentPage + 1}`)}
-      >
-        Next
-      </Button>
-    </div>
+    <Pagination>
+      <PaginationContent>
+        {currentPage > 1 && (
+          <PaginationItem>
+            <PaginationPrevious href={`?page=${currentPage - 1}`} />
+          </PaginationItem>
+        )}
+        <PaginationItem>
+          <span className="text-sm text-muted-foreground">
+            Page {currentPage} of {totalPages}
+          </span>
+        </PaginationItem>
+        {currentPage < totalPages && (
+          <PaginationItem>
+            <PaginationNext href={`?page=${currentPage + 1}`} />
+          </PaginationItem>
+        )}
+      </PaginationContent>
+    </Pagination>
   );
 }

@@ -1,17 +1,16 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { createArticle, updateArticle } from '@/app/dashboard/posts/actions';
-import type { Article } from '@/lib/api';
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { createArticle, updateArticle } from "@/app/dashboard/posts/actions";
+import type { Article } from "@/lib/api";
 
 interface PostFormProps {
-  mode: 'create' | 'edit';
+  mode: "create" | "edit";
   article?: Article;
 }
 
@@ -24,45 +23,56 @@ interface FormErrors {
 function validate(
   title: string,
   content: string,
-  category: string
+  category: string,
 ): FormErrors {
   const errors: FormErrors = {};
-  if (!title || title.length < 20) errors.title = 'Title must be at least 20 characters';
-  if (title.length > 200) errors.title = 'Title must be at most 200 characters';
-  if (!content || content.length < 200) errors.content = 'Content must be at least 200 characters';
-  if (!category || category.length < 3) errors.category = 'Category must be at least 3 characters';
-  if (category.length > 100) errors.category = 'Category must be at most 100 characters';
+  if (!title || title.length < 20)
+    errors.title = "Title must be at least 20 characters";
+  if (title.length > 200) errors.title = "Title must be at most 200 characters";
+  if (!content || content.length < 200)
+    errors.content = "Content must be at least 200 characters";
+  if (!category || category.length < 3)
+    errors.category = "Category must be at least 3 characters";
+  if (category.length > 100)
+    errors.category = "Category must be at most 100 characters";
   return errors;
 }
 
 export default function PostForm({ mode, article }: PostFormProps) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [title, setTitle] = useState(article?.title ?? '');
-  const [content, setContent] = useState(article?.content ?? '');
-  const [category, setCategory] = useState(article?.category ?? '');
+  const [title, setTitle] = useState(article?.title ?? "");
+  const [content, setContent] = useState(article?.content ?? "");
+  const [category, setCategory] = useState(article?.category ?? "");
   const [errors, setErrors] = useState<FormErrors>({});
 
-  const handleSubmit = (status: 'publish' | 'draft') => {
+  const handleSubmit = (status: "publish" | "draft") => {
     const validationErrors = validate(title, content, category);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
     startTransition(async () => {
       try {
-        if (mode === 'create') {
+        if (mode === "create") {
           await createArticle({ title, content, category, status });
-          toast.success(status === 'publish' ? 'Article published!' : 'Draft saved!');
-          setTitle('');
-          setContent('');
-          setCategory('');
+          toast.success(
+            status === "publish" ? "Article published!" : "Draft saved!",
+          );
+          setTitle("");
+          setContent("");
+          setCategory("");
           setErrors({});
         } else if (article) {
           await updateArticle(article.id, { title, content, category, status });
-          toast.success(status === 'publish' ? 'Article published!' : 'Draft saved!');
+          toast.success(
+            status === "publish" ? "Article published!" : "Draft saved!",
+          );
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+        toast.error(
+          e instanceof Error
+            ? e.message
+            : "Something went wrong. Please try again.",
+        );
       }
     });
   };
@@ -108,18 +118,15 @@ export default function PostForm({ mode, article }: PostFormProps) {
           )}
         </div>
         <div className="flex gap-2">
-          <Button
-            onClick={() => handleSubmit('publish')}
-            disabled={isPending}
-          >
-            {isPending ? 'Publishing...' : 'Publish'}
+          <Button onClick={() => handleSubmit("publish")} disabled={isPending}>
+            {isPending ? "Publishing..." : "Publish"}
           </Button>
           <Button
             variant="outline"
-            onClick={() => handleSubmit('draft')}
+            onClick={() => handleSubmit("draft")}
             disabled={isPending}
           >
-            {isPending ? 'Saving Draft...' : 'Save as Draft'}
+            {isPending ? "Saving Draft..." : "Save as Draft"}
           </Button>
         </div>
       </div>

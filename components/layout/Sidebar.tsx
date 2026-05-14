@@ -1,4 +1,14 @@
 import Link from 'next/link';
+import {
+  Sidebar as SidebarRoot,
+  SidebarHeader,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from '@/components/ui/sidebar';
 
 const navItems = [
   { href: '/dashboard/posts', label: 'All Posts' },
@@ -8,21 +18,27 @@ const navItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="flex h-full w-56 flex-col border-r bg-sidebar p-4">
-      <div className="mb-6 px-2">
-        <h1 className="font-heading text-lg font-semibold">Blog Dashboard</h1>
-      </div>
-      <nav className="flex flex-col gap-1">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-    </aside>
+    <SidebarRoot collapsible="offcanvas">
+      <SidebarHeader>
+        <div className="px-2 py-1">
+          <h1 className="font-heading text-lg font-semibold">Post Article</h1>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton asChild>
+                    <Link href={item.href}>{item.label}</Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </SidebarRoot>
   );
 }
