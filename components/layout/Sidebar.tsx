@@ -3,12 +3,14 @@ import {
   Sidebar as SidebarRoot,
   SidebarHeader,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
+import { ModeToggle } from '@/components/theme-toggler';
 
 const navItems = [
   { href: '/dashboard/posts', label: 'All Posts' },
@@ -39,6 +41,11 @@ export default function Sidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <div className="px-2 py-1">
+          <ModeToggle />
+        </div>
+      </SidebarFooter>
     </SidebarRoot>
   );
 }
